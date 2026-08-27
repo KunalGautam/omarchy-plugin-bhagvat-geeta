@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bhagavad Gita Explorer - Omarchy Plugin Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Rozha+One&family=Yatra+One&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="GitaData.js"></script>
+  <style>
+    :root {
+      --bg-dark: #0f1015;
+      --panel-bg: #16171e;
+      --card-bg: #1b1c26;
+      --border-color: #2c2d3b;
+      --border-subtle: #20212c;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --gold-accent: #f59e0b;
+      --gold-light: #fde68a;
+      --amber-btn: #d97706;
+      --sky-blue: #38bdf8;
+      --green-accent: #4ade80;
+      --green-bg: #14241d;
+      --orange-accent: #fb923c;
+      --purple-accent: #c084fc;
+      --pink-accent: #f472b6;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-devanagari: 'Noto Sans Devanagari', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+    }
+
+    /* Omarchy Mock Topbar */
+    .omarchy-shell-bar {
+      width: 100%;
+      max-width: 900px;
+      height: 40px;
+      background: #12131a;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .omarchy-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .omarchy-bar-widget {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #20212c;
+      border: 1px solid #333547;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .omarchy-bar-widget:hover {
+      background: #2a2c3b;
+      border-color: var(--gold-accent);
+    }
+
+    .omarchy-bar-widget .om-icon {
+      color: var(--gold-accent);
+      font-size: 16px;
+    }
+
+    /* Main Plugin Window Panel */
+    .plugin-panel {
+      width: 100%;
+      max-width: 900px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #14151b;
+    }
+
+    .panel-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .panel-title-group .logo-om {
+      font-size: 24px;
+      color: var(--gold-accent);
+    }
+
+    .panel-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #fff;
+    }
+
+    .panel-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .panel-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-btn {
+      background: #20212c;
+      border: 1px solid #353749;
+      color: var(--text-primary);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .action-btn:hover {
+      background: #2b2d3d;
+      border-color: #4a4d66;
+    }
+
+    .lang-tabs {
+      display: flex;
+      background: #111218;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .lang-tab {
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      transition: all 0.2s;
+    }
+
+    .lang-tab.active {
+      background: var(--amber-btn);
+      color: #fff;
+    }
+
+    /* Controls Row: Chapter & Verse Dropdowns */
+    .controls-row {
+      padding: 16px 20px;
+      background: #181922;
+      border-bottom: 1px solid var(--border-color);
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    @media (max-width: 680px) {
+      .controls-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    select.custom-select {
+      background: #20212c;
+      color: var(--text-primary);
+      border: 1px solid #37394c;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    select.custom-select:focus {
+      border-color: var(--gold-accent);
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Main Content Area */
+    .panel-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-height: calc(100vh - 240px);
+      overflow-y: auto;
+    }
+
+    .verse-badges {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge-ref {
+      background: var(--amber-btn);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-speaker {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 4px;
+    }
+
+    .badge-speaker b {
+      color: var(--gold-light);
+    }
+
+    /* Section Cards */
+    .card-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-header {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .devanagari-box {
+      border-color: #3b3323;
+      background: #19181f;
+    }
+
+    .devanagari-box .card-header {
+      color: var(--gold-accent);
+    }
+
+    .devanagari-text {
+      font-family: var(--font-devanagari);
+      font-size: 19px;
+      line-height: 1.6;
+      color: var(--gold-light);
+      white-space: pre-line;
+    }
+
+    .verse-text-iast {
+      font-size: 13px;
+      font-style: italic;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    /* Saral Lipyantaran Card */
+    .saral-box {
+      background: #131d27;
+      border-color: #1f364d;
+    }
+
+    .saral-box .card-header {
+      color: var(--sky-blue);
+    }
+
+    .saral-content {
+      font-family: var(--font-devanagari);
+      font-size: 16px;
+      line-height: 1.6;
+      color: #bae6fd;
+    }
+
+    /* ELI5 Card */
+    .eli5-box {
+      background: var(--green-bg);
+      border-color: #214d38;
+    }
+
+    .eli5-box .card-header {
+      color: var(--green-accent);
+    }
+
+    .eli5-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .eli5-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #86efac;
+      text-transform: uppercase;
+    }
+
+    .eli5-body {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #dcfce7;
+    }
+
+    /* Translation Card */
+    .trans-box .card-header {
+      color: var(--orange-accent);
+    }
+
+    .trans-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .trans-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fdba74;
+      text-transform: uppercase;
+    }
+
+    .trans-body {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #f8fafc;
+    }
+
+    /* Synonyms Card */
+    .syn-box .card-header {
+      color: var(--purple-accent);
+    }
+
+    .syn-content {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+
+    /* Purport Card */
+    .purp-box .card-header {
+      color: var(--pink-accent);
+    }
+
+    .purp-body {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #e2e8f0;
+      white-space: pre-line;
+    }
+
+    /* Loading state */
+    .loading-spinner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 60px;
+      color: var(--text-secondary);
+      font-size: 15px;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Omarchy Topbar Mockup -->
+  <header class="omarchy-shell-bar">
+    <div class="omarchy-bar-left">
+      <span>Omarchy Desktop Shell</span>
+      <span>•</span>
+      <span>Plugin: bhagavad-gita</span>
+    </div>
+    <div class="omarchy-bar-widget" id="barWidget">
+      <span class="om-icon">ॐ</span>
+      <span id="barRef">Bg. 1.1</span>
+    </div>
+  </header>
+
+  <!-- Omarchy Plugin Panel -->
+  <main class="plugin-panel">
+    <!-- Header -->
+    <div class="panel-header">
+      <div class="panel-title-group">
+        <span class="logo-om">ॐ</span>
+        <div>
+          <h1 class="panel-title">श्रीमद्भगवद्गीता Explorer</h1>
+          <div class="panel-subtitle">Bhagavad Gita As It Is • Omarchy Quattro Plugin</div>
+        </div>
+      </div>
+      <div class="panel-actions">
+        <button class="action-btn" id="randomBtn" title="Load Random Verse">🎲 Random</button>
+        <div class="lang-tabs">
+          <button class="lang-tab active" data-lang="both">All</button>
+          <button class="lang-tab" data-lang="hindi">हिंदी</button>
+          <button class="lang-tab" data-lang="english">English</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dropdowns Control Row -->
+    <div class="controls-row">
+      <div class="input-group">
+        <label for="chapterSelect" class="input-label">Select Chapter / अध्याय</label>
+        <select id="chapterSelect" class="custom-select"></select>
+      </div>
+      <div class="input-group">
+        <label for="verseSelect" class="input-label">Select Verse / श्लोक</label>
+        <select id="verseSelect" class="custom-select" style="min-width: 140px;"></select>
+      </div>
+      <div class="nav-buttons">
+        <button class="action-btn" id="prevBtn">◀ Prev</button>
+        <button class="action-btn" id="nextBtn">Next ▶</button>
+      </div>
+    </div>
+
+    <!-- Scrollable Body Content -->
+    <div class="panel-body" id="panelBody">
+      <div class="loading-spinner" id="loadingState">
+        <span>Loading Bhagavad Gita verses...</span>
+      </div>
+
+      <div id="verseContent" style="display: none; display: flex; flex-direction: column; gap: 16px;">
+        <!-- Header Badges -->
+        <div class="verse-badges">
+          <span class="badge-ref" id="badgeRef">Bg. 1.1</span>
+          <span class="badge-speaker">Speaker: <b id="speakerText">Dhritarashtra (धृतराष्ट्र)</b></span>
+        </div>
+
+        <!-- Sanskrit Devanagari & IAST -->
+        <div class="card-box devanagari-box">
+          <div class="card-header">संस्कृत मूल श्लोक (Devanagari)</div>
+          <div class="devanagari-text" id="devanagariText"></div>
+          <div class="verse-text-iast" id="iastText"></div>
+        </div>
+
+        <!-- सरल लिप्यंतरण (Easy Pronunciation) -->
+        <div class="card-box saral-box">
+          <div class="card-header">सरल लिप्यंतरण (Easy Pronunciation Breakdown)</div>
+          <div class="saral-content" id="saralText"></div>
+        </div>
+
+        <!-- ELI5 (Explain Like I'm 5) -->
+        <div class="card-box eli5-box">
+          <div class="card-header">💡 ELI5 (Explain Like I'm 5 / सरल भावार्थ)</div>
+          <div class="eli5-item" id="eli5HindiSection">
+            <div class="eli5-label">हिंदी भावार्थ:</div>
+            <div class="eli5-body" id="eli5Hindi"></div>
+          </div>
+          <div class="eli5-item" id="eli5EnglishSection">
+            <div class="eli5-label">English Summary:</div>
+            <div class="eli5-body" id="eli5English"></div>
+          </div>
+        </div>
+
+        <!-- Translations -->
+        <div class="card-box trans-box">
+          <div class="card-header">अनुवाद / Translation</div>
+          <div class="trans-item" id="transHindiSection">
+            <div class="trans-label">हिंदी अनुवाद:</div>
+            <div class="trans-body" id="transHindi"></div>
+          </div>
+          <div class="trans-item" id="transEnglishSection">
+            <div class="trans-label">English Translation:</div>
+            <div class="trans-body" id="transEnglish"></div>
+          </div>
+        </div>
+
+        <!-- Synonyms -->
+        <div class="card-box syn-box">
+          <div class="card-header">शब्दार्थ / Synonyms</div>
+          <div class="syn-content" id="synHindiSection">
+            <div style="font-size:11px; font-weight:700; color:#c084fc; margin-bottom:4px;">हिंदी:</div>
+            <div id="synHindi"></div>
+          </div>
+          <div class="syn-content" id="synEnglishSection" style="margin-top: 8px;">
+            <div style="font-size:11px; font-weight:700; color:#a855f7; margin-bottom:4px;">English:</div>
+            <div id="synEnglish"></div>
+          </div>
+        </div>
+
+        <!-- Purports -->
+        <div class="card-box purp-box">
+          <div class="card-header">तात्पर्य / Purport</div>
+          <div class="purp-item" id="purpHindiSection">
+            <div style="font-size:11px; font-weight:700; color:#f472b6; margin-bottom:4px;">हिंदी तात्पर्य:</div>
+            <div class="purp-body" id="purpHindi"></div>
+          </div>
+          <div class="purp-item" id="purpEnglishSection" style="margin-top: 12px;">
+            <div style="font-size:11px; font-weight:700; color:#ec4899; margin-bottom:4px;">English Purport:</div>
+            <div class="purp-body" id="purpEnglish"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const chaptersMeta = [
+      { number: 1, name_en: "Observing the Armies on the Battlefield of Kurukṣetra", name_hi: "कुरुक्षेत्र के युद्धस्थल में सैन्यनिरीक्षण" },
+      { number: 2, name_en: "Contents of the Gītā Summarized", name_hi: "गीता का सार" },
+      { number: 3, name_en: "Karma-yoga", name_hi: "कर्मयोग" },
+      { number: 4, name_en: "Transcendental Knowledge", name_hi: "ज्ञान कर्म संन्यास योग" },
+      { number: 5, name_en: "Karma-yoga - Action in Kṛṣṇa Consciousness", name_hi: "कर्म संन्यास योग" },
+      { number: 6, name_en: "Dhyāna-yoga", name_hi: "आत्म संयम योग" },
+      { number: 7, name_en: "Knowledge of the Absolute", name_hi: "ज्ञान विज्ञान योग" },
+      { number: 8, name_en: "Attaining the Supreme", name_hi: "अक्षर ब्रह्म योग" },
+      { number: 9, name_en: "The Most Confidential Knowledge", name_hi: "राजविद्या राजगुह्य योग" },
+      { number: 10, name_en: "The Opulence of the Absolute", name_hi: "विभूति योग" },
+      { number: 11, name_en: "The Universal Form", name_hi: "विश्वरूप दर्शन योग" },
+      { number: 12, name_en: "Devotional Service", name_hi: "भक्ति योग" },
+      { number: 13, name_en: "Nature, the Enjoyer and Consciousness", name_hi: "क्षेत्र-क्षेत्रज्ञ विभाग योग" },
+      { number: 14, name_en: "The Three Modes of Material Nature", name_hi: "गुणत्रय विभाग योग" },
+      { number: 15, name_en: "The Yoga of the Supreme Person", name_hi: "पुरुषोत्तम योग" },
+      { number: 16, name_en: "The Divine and Demoniac Natures", name_hi: "दैवासुर सम्पद् विभाग योग" },
+      { number: 17, name_en: "The Divisions of Faith", name_hi: "श्रद्धात्रय विभाग योग" },
+      { number: 18, name_en: "Conclusion - The Perfection of Renunciation", name_hi: "मोक्ष संन्यास योग" }
+    ];
+
+    let allVerses = [];
+    let versesByChapter = {};
+    let currentChapter = 1;
+    let currentVerseIndex = 0;
+    let activeLang = "both";
+
+    const chapterSelect = document.getElementById("chapterSelect");
+    const verseSelect = document.getElementById("verseSelect");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const randomBtn = document.getElementById("randomBtn");
+    const barWidget = document.getElementById("barWidget");
+    const barRef = document.getElementById("barRef");
+    const loadingState = document.getElementById("loadingState");
+    const verseContent = document.getElementById("verseContent");
+
+    // Populate Chapter dropdown
+    chaptersMeta.forEach(ch => {
+      const opt = document.createElement("option");
+      opt.value = ch.number;
+      opt.textContent = `Chapter ${ch.number}: ${ch.name_hi} (${ch.name_en})`;
+      chapterSelect.appendChild(opt);
+    });
+
+    // Language tabs
+    document.querySelectorAll(".lang-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".lang-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        activeLang = tab.dataset.lang;
+        applyLanguageFilter();
+      });
+    });
+
+    function applyLanguageFilter() {
+      const showHi = activeLang === "both" || activeLang === "hindi";
+      const showEn = activeLang === "both" || activeLang === "english";
+
+      document.getElementById("eli5HindiSection").style.display = showHi ? "flex" : "none";
+      document.getElementById("eli5EnglishSection").style.display = showEn ? "flex" : "none";
+      document.getElementById("transHindiSection").style.display = showHi ? "flex" : "none";
+      document.getElementById("transEnglishSection").style.display = showEn ? "flex" : "none";
+      document.getElementById("synHindiSection").style.display = showHi ? "block" : "none";
+      document.getElementById("synEnglishSection").style.display = showEn ? "block" : "none";
+      document.getElementById("purpHindiSection").style.display = showHi ? "block" : "none";
+      document.getElementById("purpEnglishSection").style.display = showEn ? "block" : "none";
+    }
+
+    // Load data
+    function initData(data) {
+      allVerses = data;
+      data.forEach(v => {
+        const ch = v.chapter_number;
+        if (!versesByChapter[ch]) versesByChapter[ch] = [];
+        versesByChapter[ch].push(v);
+      });
+
+      loadingState.style.display = "none";
+      verseContent.style.display = "flex";
+      populateVersesDropdown(1);
+      if (versesByChapter[1] && versesByChapter[1].length > 0) {
+        displayVerse(versesByChapter[1][0]);
+      }
+    }
+
+    if (typeof allVersesData !== "undefined" && allVersesData.length > 0) {
+      initData(allVersesData);
+    } else {
+      fetch("../final/bhagavad_gita_all.json")
+        .then(res => res.json())
+        .then(data => initData(data))
+        .catch(err => {
+          loadingState.textContent = "Error loading verses: " + err;
+        });
+    }
+
+    function populateVersesDropdown(chNum) {
+      verseSelect.innerHTML = "";
+      const verses = versesByChapter[chNum] || [];
+      verses.forEach((v, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = `Verse ${v.verse_number}`;
+        verseSelect.appendChild(opt);
+      });
+      verseSelect.value = 0;
+      currentVerseIndex = 0;
+    }
+
+    function displayVerse(verse) {
+      if (!verse) return;
+      barRef.textContent = verse.reference;
+      document.getElementById("badgeRef").textContent = verse.reference;
+      document.getElementById("speakerText").textContent = `${verse.speaker} (${verse.speaker_hindi})`;
+      document.getElementById("devanagariText").textContent = verse.devanagari;
+      document.getElementById("iastText").textContent = verse.verse_text;
+      document.getElementById("saralText").textContent = verse.saral_lipiyantaran;
+      document.getElementById("eli5Hindi").textContent = verse.eli5_hindi;
+      document.getElementById("eli5English").textContent = verse.eli5_english;
+      document.getElementById("transHindi").textContent = verse.translation_hindi;
+      document.getElementById("transEnglish").textContent = verse.translation_english;
+      document.getElementById("synHindi").textContent = verse.synonyms_hindi;
+      document.getElementById("synEnglish").textContent = verse.synonyms_english;
+      document.getElementById("purpHindi").textContent = verse.purport_hindi;
+      document.getElementById("purpEnglish").textContent = verse.purport_english;
+      applyLanguageFilter();
+    }
+
+    // Events
+    chapterSelect.addEventListener("change", (e) => {
+      currentChapter = parseInt(e.target.value);
+      populateVersesDropdown(currentChapter);
+      displayVerse(versesByChapter[currentChapter][0]);
+    });
+
+    verseSelect.addEventListener("change", (e) => {
+      currentVerseIndex = parseInt(e.target.value);
+      displayVerse(versesByChapter[currentChapter][currentVerseIndex]);
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (currentVerseIndex > 0) {
+        currentVerseIndex--;
+        verseSelect.value = currentVerseIndex;
+        displayVerse(versesByChapter[currentChapter][currentVerseIndex]);
+      } else if (currentChapter > 1) {
+        currentChapter--;
+        chapterSelect.value = currentChapter;
+        populateVersesDropdown(currentChapter);
+        currentVerseIndex = versesByChapter[currentChapter].length - 1;
+        verseSelect.value = currentVerseIndex;
+        displayVerse(versesByChapter[currentChapter][currentVerseIndex]);
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      const list = versesByChapter[currentChapter] || [];
+      if (currentVerseIndex < list.length - 1) {
+        currentVerseIndex++;
+        verseSelect.value = currentVerseIndex;
+        displayVerse(list[currentVerseIndex]);
+      } else if (currentChapter < 18) {
+        currentChapter++;
+        chapterSelect.value = currentChapter;
+        populateVersesDropdown(currentChapter);
+        currentVerseIndex = 0;
+        verseSelect.value = 0;
+        displayVerse(versesByChapter[currentChapter][0]);
+      }
+    });
+
+    randomBtn.addEventListener("click", () => {
+      if (!allVerses.length) return;
+      const randIdx = Math.floor(Math.random() * allVerses.length);
+      const v = allVerses[randIdx];
+      currentChapter = v.chapter_number;
+      chapterSelect.value = currentChapter;
+      populateVersesDropdown(currentChapter);
+      const chList = versesByChapter[currentChapter];
+      const vIdx = chList.findIndex(item => String(item.verse_number) === String(v.verse_number));
+      currentVerseIndex = vIdx >= 0 ? vIdx : 0;
+      verseSelect.value = currentVerseIndex;
+      displayVerse(v);
+    });
+  </script>
+</body>
+</html>

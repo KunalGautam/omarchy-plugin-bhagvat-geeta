@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "bhagavad-gita",
+  "name": "Bhagavad Gita Explorer",
+  "version": "1.0.1",
+  "author": "Kunal",
+  "license": "MIT",
+  "description": "Explore the complete Bhagavad Gita verses with Chapter and Verse selection dropdowns, Sanskrit Devanagari, English & Hindi translations, word-by-word synonyms, purports, ELI5 explanations, simplified pronunciation (सरल लिप्यंतरण), and speaker tags.",
+  "kinds": [
+    "bar-widget",
+    "panel"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "panel": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Bhagavad Gita",
+    "category": "Education",
+    "allowMultiple": false,
+    "defaultSection": "center"
+  },
+  "omarchy": {
+    "clonedFrom": "bhagavad-gita"
+  }
+}
